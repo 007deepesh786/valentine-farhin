@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Will you be my Valentine? 💘</title>
+  <style>
+    :root{
+      --bg1:#ff4d6d;
+      --bg2:#ff8fa3;
+      --card:#ffffff;
+      --text:#1f1f1f;
+      --muted:#6b7280;
+      --yes:#16a34a;
+      --no:#ef4444;
+    }
+
+    *{box-sizing:border-box;}
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 20% 20%, rgba(255,255,255,0.25), transparent 60%),
+        radial-gradient(1200px 800px at 80% 30%, rgba(255,255,255,0.18), transparent 55%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+    }
+
+    /* floating hearts */
+    .heart{
+      position:fixed;
+      font-size:18px;
+      opacity:.25;
+      animation: floatUp linear infinite;
+      user-select:none;
+      pointer-events:none;
+      filter: blur(.2px);
+    }
+    @keyframes floatUp{
+      from{ transform: translateY(20vh) translateX(0) rotate(0deg); }
+      to{ transform: translateY(-120vh) translateX(60px) rotate(360deg); }
+    }
+
+    .card{
+      width:min(720px, 92vw);
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(255,255,255,0.6);
+      border-radius: 28px;
+      padding: 34px 28px 26px;
+      box-shadow:
+        0 25px 70px rgba(0,0,0,0.18),
+        0 2px 0 rgba(255,255,255,0.6) inset;
+      text-align:center;
+      backdrop-filter: blur(10px);
+    }
+
+    .photos{
+      display:flex;
+      justify-content:center;
+      margin: 10px 0 18px;
+    }
+
+    .photo{
+      width: min(360px, 70vw);
+      height: 220px;
+      object-fit: cover;
+      border-radius: 22px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.22);
+      border: 2px solid rgba(255,255,255,0.8);
+    }
+
+    .badge{
+      display:inline-flex;
+      gap:8px;
+      align-items:center;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 77, 109, 0.12);
+      border: 1px solid rgba(255, 77, 109, 0.22);
+      color:#b4233a;
+      font-weight:700;
+      letter-spacing:.2px;
+      margin-bottom: 16px;
+    }
+
+    h1{
+      margin: 8px 0 10px;
+      font-size: clamp(28px, 4vw, 44px);
+      line-height: 1.05;
+    }
+
+    p{
+      margin: 0 auto 22px;
+      max-width: 56ch;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .btnRow{
+      position:relative;
+      height: 90px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap: 16px;
+      flex-wrap:wrap;
+      margin-top: 6px;
+    }
+
+    button{
+      border:0;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor:pointer;
+      transition: transform .12s ease, box-shadow .12s ease, filter .12s ease;
+      box-shadow: 0 12px 25px rgba(0,0,0,0.16);
+    }
+
+    button:active{ transform: translateY(1px) scale(0.99); }
+
+    #yesBtn{
+      background: linear-gradient(180deg, #22c55e, #16a34a);
+      color: white;
+    }
+    #yesBtn:hover{ filter: brightness(1.03); transform: translateY(-1px); }
+
+    #noBtn{
+      background: linear-gradient(180deg, #fb7185, #ef4444);
+      color: white;
+      position:relative;
+    }
+
+    .tiny{
+      margin-top: 14px;
+      font-size: 12px;
+      color: rgba(107,114,128,.95);
+    }
+
+    .modalBackdrop{
+      position:fixed;
+      inset:0;
+      background: rgba(0,0,0,0.45);
+      display:none;
+      place-items:center;
+      padding: 18px;
+    }
+    .modal{
+      width:min(560px, 92vw);
+      background:white;
+      border-radius: 26px;
+      padding: 26px;
+      text-align:center;
+      box-shadow: 0 25px 80px rgba(0,0,0,0.35);
+    }
+    .modal h2{ margin: 0 0 10px; font-size: 28px; }
+    .modal p{ margin: 0 0 18px; }
+    .modal .ok{
+      background: linear-gradient(180deg, #a78bfa, #7c3aed);
+      color:white;
+    }
+
+    /* confetti */
+    canvas{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      display:none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+
+  <div class="card">
+    <div class="badge">💌 Important question</div>
+
+    <div class="photos">
+      <img class="photo" src="Snapchat-1475577491.jpg" alt="Us" />
+    </div>
+    <h1>Will you be my Valentine? 💘</h1>
+
+<div class="btnRow" id="btnArea">
+      <button id="yesBtn">Yes 😍</button>
+      <button id="noBtn">No 🙄</button>
+    </div>
+
+    <div class="tiny"></div>
+  </div>
+
+  <div class="modalBackdrop" id="modalBackdrop">
+    <div class="modal">
+      <h2>Yayyyy! 🥹💖</h2>
+      <p>
+        You just made my whole day.
+        <br />
+        Now it’s official… you’re my Valentine. 💍💘
+        <br />
+        <span style="opacity:.9">(I Make you blush Right Now S.H. (💓) 😄)</span>
+      </p>
+      <button class="ok" id="okBtn">Aww okay 😘💞</button>
+    </div>
+  </div>
+
+  <script>
+    // --- floating hearts background ---
+    const hearts = ["💗","💖","💘","💞","💕","💓"];
+    for (let i = 0; i < 18; i++) {
+      const el = document.createElement('div');
+      el.className = 'heart';
+      el.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+      el.style.left = Math.random()*100 + 'vw';
+      el.style.animationDuration = (10 + Math.random()*16) + 's';
+      el.style.animationDelay = (-Math.random()*20) + 's';
+      el.style.fontSize = (14 + Math.random()*18) + 'px';
+      document.body.appendChild(el);
+    }
+
+    // --- main prank logic ---
+    const noBtn = document.getElementById('noBtn');
+    const yesBtn = document.getElementById('yesBtn');
+    const btnArea = document.getElementById('btnArea');
+
+    let dodgeCount = 0;
+    let yesScale = 1;
+    const originalYesText = yesBtn.textContent;
+
+    function moveNoButton() {
+      dodgeCount++;
+
+      // YES button grows each time NO tries to escape 😄
+      yesScale = Math.min(1 + dodgeCount * 0.08, 2.2);
+      yesBtn.style.transform = `scale(${yesScale})`;
+      yesBtn.style.boxShadow = `0 18px 40px rgba(0,0,0,0.18)`;
+
+      // Make sure NO stays inside the visible viewport
+      const padding = 14;
+      const btnRect = noBtn.getBoundingClientRect();
+
+      const maxX = window.innerWidth - btnRect.width - padding;
+      const maxY = window.innerHeight - btnRect.height - padding;
+
+      const x = Math.max(padding, Math.floor(Math.random() * maxX));
+      const y = Math.max(padding, Math.floor(Math.random() * maxY));
+
+      noBtn.style.position = 'fixed';
+      noBtn.style.left = x + 'px';
+      noBtn.style.top = y + 'px';
+
+      // Cute escalating messages
+      if (dodgeCount === 2) noBtn.textContent = 'No 🙈';
+      if (dodgeCount === 4) noBtn.textContent = 'No (really?) 😳';
+      if (dodgeCount === 6) noBtn.textContent = 'Stop teasing 😭';
+      if (dodgeCount === 8) noBtn.textContent = 'My heart is melting 🫠';
+      if (dodgeCount === 10) noBtn.textContent = 'No Option for "NO" S.H. 😌';
+
+      // YES button text gets sweeter
+      if (dodgeCount === 3) yesBtn.textContent = 'Yes, of course 😍';
+      if (dodgeCount === 6) yesBtn.textContent = 'Yes, my Valentine 💘';
+      if (dodgeCount === 9) yesBtn.textContent = 'YESSS 🥹💖';
+    }
+
+    // Move on hover (desktop)
+    // Move on hover (desktop)
+    // Make it extra stubborn: it dodges at least 5 times 😄
+    noBtn.addEventListener('mouseenter', () => {
+      if (dodgeCount < 5) {
+        moveNoButton();
+        moveNoButton();
+      } else {
+        moveNoButton();
+      }
+    });
+
+    // Move on tap (mobile)
+    noBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      moveNoButton();
+    }, { passive: false });
+
+    // If she somehow clicks NO, still move it 😄
+    noBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      moveNoButton();
+    });
+
+    // YES flow
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const okBtn = document.getElementById('okBtn');
+
+    yesBtn.addEventListener('click', () => {
+      modalBackdrop.style.display = 'grid';
+      startConfetti();
+
+      // reset the prank UI so it looks clean after YES
+      noBtn.style.position = 'relative';
+      noBtn.style.left = '';
+      noBtn.style.top = '';
+      noBtn.textContent = 'No 🙄';
+
+      yesScale = 1;
+      yesBtn.style.transform = 'scale(1)';
+      yesBtn.textContent = 'Yes 😍';
+    });
+
+    okBtn.addEventListener('click', () => {
+      modalBackdrop.style.display = 'none';
+    });
+
+    // --- simple confetti ---
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiRunning = false;
+
+    function resizeCanvas(){
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function startConfetti(){
+      canvas.style.display = 'block';
+      confettiRunning = true;
+      confettiPieces = Array.from({length: 180}, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height,
+        r: 2 + Math.random() * 5,
+        vy: 2 + Math.random() * 4,
+        vx: -1 + Math.random() * 2,
+        rot: Math.random() * Math.PI,
+        vr: -0.1 + Math.random() * 0.2,
+      }));
+      requestAnimationFrame(tick);
+
+      // auto stop after a bit
+      setTimeout(() => {
+        confettiRunning = false;
+        setTimeout(() => canvas.style.display = 'none', 600);
+      }, 4500);
+    }
+
+    function tick(){
+      if (!confettiRunning) return;
+      ctx.clearRect(0,0,canvas.width, canvas.height);
+
+      for (const p of confettiPieces){
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+
+        // wrap
+        if (p.y > canvas.height + 30) p.y = -20;
+        if (p.x < -30) p.x = canvas.width + 30;
+        if (p.x > canvas.width + 30) p.x = -30;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        // no explicit colors rule isn't needed here, but we'll keep it random anyway
+        ctx.fillStyle = `hsl(${Math.floor(Math.random()*360)}, 90%, 60%)`;
+        ctx.fillRect(-p.r, -p.r, p.r*2.2, p.r*2.2);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(tick);
+    }
+  </script>
+</body>
+</html>
